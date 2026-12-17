@@ -1,0 +1,12 @@
+{
+  "week": "2026-12-14",
+  "teacher_note": "Remember your bunny bow hold!",
+  "rounds": 2,
+  "tasks": [
+    {"name": "Open strings D & A", "weight": 3, "minutes": 5, "tip": "Keep the bow straight, between bridge and fingerboard"},
+    {"name": "G major scale", "weight": 5, "minutes": 5, "tip": "Listen for a high 3rd finger"},
+    {"name": "Twinkle Variation A", "weight": 4, "minutes": 5, "tip": "Short, bouncy bows"},
+    {"name": "Lightly Row", "weight": 2, "minutes": 5, "tip": ""},
+    {"name": "Bow hold exercise", "weight": 1, "minutes": 2, "tip": "Soft thumb, curved pinky"}
+  ]
+}
