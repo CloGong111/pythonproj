@@ -1,0 +1,7 @@
+pythonproj/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+└── violin_castle/
+    ├── game_template.html
+    └── index.html
