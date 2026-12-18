@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Island</title>
+<style>
+:root{--bg1:#ffe3f1;--bg2:#e0f4ff;--accent:#ff5fa2;--accent2:#7c5cff;--text:#3b2a4a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;color:var(--text);background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;transition:background .6s}
+header{text-align:center;padding:14px 10px 0}
+header h1{margin:0;font-size:2rem;color:var(--accent);text-shadow:2px 2px 0 #fff}
+#themeName{font-size:1rem;opacity:.85;margin-top:2px}
+#weekInfo{font-size:.85rem;margin-top:4px;color:var(--accent2);font-weight:bold}
+#playlistNotice{font-size:.85rem;margin:6px auto;max-width:750px;padding:0 12px}
+.homeTitle{text-align:center;font-size:1.8rem;color:var(--accent2);margin:22px 0 4px}
+.homeSub{text-align:center;opacity:.8;margin:0 0 10px}
+.profiles{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:16px}
+.pcard{width:290px;background:#fff;border-radius:28px;padding:22px 18px;text-align:center;cursor:pointer;border:5px solid var(--pc);box-shadow:0 8px 0 var(--pc);transition:transform .15s}
+.pcard:hover{transform:translateY(-6px)}
+.avatar{font-size:4.2rem;width:120px;height:120px;border-radius:50%;background:#f6f1ff;border:4px solid var(--pc);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+.avatar .inst{position:absolute;right:-10px;bottom:-6px;font-size:2.2rem}
+.pcard h2{margin:12px 0 0;font-size:1.7rem;color:var(--pc)}
+.pcard .sub{opacity:.75;margin-bottom:8px}
+.pcard .todayTxt{font-weight:bold;margin:6px 0}
+.pcard .todayTime{font-size:.85rem;font-weight:bold;color:var(--accent2);margin-bottom:4px}
+.strip{display:flex;justify-content:center;gap:4px;margin:8px 0}
+.strip div{display:flex;flex-direction:column;align-items:center;font-size:.65rem;opacity:.85}
+.strip span{font-size:1.3rem}
+.small{font-size:.85rem}
+.wrap{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;padding:12px;max-width:1250px;margin:0 auto}
+@media(max-width:880px){.wrap{grid-template-columns:1fr}}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1250px;margin:10px auto 0;padding:0 12px}
+.who{font-size:1.4rem;font-weight:bold}
+.timerTxt{font-weight:bold;color:var(--accent2);background:#fff;border-radius:999px;padding:5px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:.95rem}
+.panel{background:rgba(255,255,255,.88);border-radius:22px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.08);margin-bottom:16px}
+.panel h2{margin:0 0 8px;font-size:1.2rem;color:var(--accent2)}
+#board{width:100%;height:auto;display:block;border-radius:16px;background:rgba(255,255,255,.35)}
+.bob{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-5deg)}}
+.cartoon{cursor:pointer}
+.boardNote{text-align:center;font-size:.85rem;margin-top:6px;opacity:.85}
+.drawArea{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.deck{position:relative;width:110px;height:150px;cursor:pointer}
+.deck .back{position:absolute;inset:0;border-radius:14px;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 10px,var(--accent2) 10px,var(--accent2) 20px)}
+.deck .back:nth-child(2){transform:translate(4px,-4px)}
+.deck .back:nth-child(3){transform:translate(8px,-8px)}
+.deck .count{position:absolute;bottom:-26px;width:100%;text-align:center;font-weight:bold}
+.deck.shuffle .back:nth-child(1){animation:shA .6s}
+.deck.shuffle .back:nth-child(2){animation:shB .6s}
+.deck.shuffle .back:nth-child(3){animation:shA .6s reverse}
+@keyframes shA{25%{transform:translateX(-40px) rotate(-12deg)}50%{transform:translateX(30px) rotate(8deg)}75%{transform:translateX(-20px)}}
+@keyframes shB{25%{transform:translateX(40px) rotate(12deg)}50%{transform:translateX(-30px) rotate(-8deg)}75%{transform:translateX(20px)}}
+.deck.empty .back{opacity:.25}
+.cardFace{width:140px;height:180px;border-radius:16px;background:#fff;border:5px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.cardFace .emo{font-size:2.2rem}
+.cardFace .song{font-weight:bold;margin:6px 0;font-size:1rem;word-break:break-word}
+.cardFace .steps{background:var(--accent2);color:#fff;border-radius:999px;padding:3px 10px;font-size:.85rem}
+.cardFace.flip{animation:flip .5s}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 20px;font-size:1.05rem;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15);margin:4px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:var(--accent2)}
+.btn.go{background:#2bb673}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.drawnList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.chip{background:#fff;border:2px solid var(--accent);border-radius:999px;padding:3px 10px;font-size:.85rem}
+.msg{text-align:center;font-size:1.1rem;font-weight:bold;min-height:1.6em;margin-top:8px;color:var(--accent2)}
+.calHead{display:flex;align-items:center;justify-content:space-between}
+.calHead button{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--accent2)}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
+#cal .wd{text-align:center;font-weight:bold;font-size:.85rem;color:var(--accent)}
+#cal .day{background:#fff;border-radius:10px;min-height:74px;padding:3px;text-align:center;border:2px solid transparent;font-size:.8rem;cursor:pointer}
+#cal .day.today{border-color:var(--accent)}
+#cal .day .stk{font-size:1.6rem;line-height:1.2}
+#cal .day .lbl{font-size:.6rem;color:var(--accent2);font-weight:bold}
+#cal .day .tm{font-size:.62rem;font-weight:bold;color:var(--accent);line-height:1.2;min-height:.8em}
+#cal .day.great{background:#fff8d6}
+#dayPop{position:fixed;display:none;z-index:40;background:#2b2233;color:#fff;border-radius:12px;padding:8px 12px;font-size:.85rem;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:250px;pointer-events:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;margin-top:10px;justify-content:center}
+.prog{background:#eee;border-radius:999px;height:20px;overflow:hidden;margin:6px 0}
+.prog div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s}
+.pieces{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pieces button{font-size:1.8rem;background:#fff;border:3px solid #eee;border-radius:14px;width:54px;height:54px;cursor:pointer}
+.pieces button.on{border-color:var(--accent);background:#fff3f9}
+details summary{cursor:pointer;font-weight:bold;color:var(--accent2);font-size:1.1rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.row input,.row select{padding:6px 8px;border-radius:10px;border:2px solid #ddd;font-family:inherit}
+.plList{font-size:.9rem;margin:6px 0 0;padding-left:18px}
+.stars{color:#f5a623}
+#loadMsg{font-size:.9rem;font-weight:bold;margin-top:6px}
+#overlay,#breakOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20}
+#breakOverlay{z-index:25}
+#overlay .box,#breakOverlay .box{background:#fff;border-radius:24px;padding:26px;text-align:center;max-width:340px;animation:pop .5s}
+#overlay .big,#breakOverlay .big{font-size:4rem}
+@keyframes pop{0%{transform:scale(.3)}80%{transform:scale(1.08)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-40px;font-size:1.8rem;pointer-events:none;z-index:30;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍭 Practice Island 🍭</h1>
+  <div id="themeName"></div>
+  <div id="weekInfo"></div>
+  <div id="playlistNotice" role="status">Loading the weekly playlist…</div>
+</header>
+
+<!-- PAGE 1: PROFILE PICKER -->
+<section id="home">
+  <div class="homeTitle">Who's practicing today?</div>
+  <p class="homeSub">Tap your own profile to start!</p>
+  <div class="profiles" id="profiles"></div>
+</section>
+
+<!-- PAGE 2: PLAYER PROFILE -->
+<section id="game" style="display:none">
+  <div class="pbar">
+    <div class="who" id="who"></div>
+    <div class="timerTxt" id="timerTxt">⏱ Today: 0s</div>
+    <button class="btn small alt" id="homeBtn">🏠 Switch player</button>
+  </div>
+  <div class="wrap">
+    <div>
+      <div class="panel">
+        <h2 id="boardTitle">Today's Path</h2>
+        <svg id="board" viewBox="0 0 800 530"></svg>
+        <div class="boardNote">☕ = break spot. The timer pauses there until you tap "Back to practice".</div>
+      </div>
+      <div class="panel">
+        <h2 id="drawTitle">Song Cards</h2>
+        <div class="drawArea">
+          <div class="deck" id="deck" title="Tap to draw">
+            <div class="back"></div><div class="back"></div><div class="back"></div>
+            <div class="count" id="deckCount"></div>
+          </div>
+          <div class="cardFace" id="cardFace"></div>
+        </div>
+        <div style="text-align:center;margin-top:34px">
+          <button class="btn" id="drawBtn">🔀 Shuffle & Draw</button>
+          <button class="btn go" id="moveBtn" style="display:none"></button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="drawnList" id="drawnList"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2 id="calOwner"></h2>
+        <div class="calHead">
+          <button id="prevM">◀</button>
+          <h2 id="calTitle" style="margin:0"></h2>
+          <button id="nextM">▶</button>
+        </div>
+        <div id="cal"></div>
+        <div class="legend">
+          <span>😄 Great job!</span><span>😐 Not finished</span><span>😢 Skipped</span><span>⏳ In progress</span><span>☕ Break</span>
+        </div>
+        <div class="small" style="text-align:center;margin-top:6px">Tap any day to see the practice time ⏱</div>
+      </div>
+
+      <div class="panel" style="text-align:center">
+        <h2>🎁 My Prize (30 smile days)</h2>
+        <div id="smileText"></div>
+        <div class="prog"><div id="progBar" style="width:0%"></div></div>
+        <div id="prizeText" style="margin-bottom:8px"></div>
+        <button class="btn" id="claimBtn" disabled>🎁 Open My Prize!</button>
+      </div>
+
+      <div class="panel" style="text-align:center">
+        <h2>🎲 Pick My Game Piece</h2>
+        <div class="pieces" id="pieces"></div>
+      </div>
+
+      <div class="panel">
+        <details>
+          <summary>⚙️ Settings (Chloe & grown-ups)</summary>
+          <div class="row">
+            <button class="btn small alt" id="loadBtn">📂 Load playlist</button>
+            <input type="file" id="fileIn" accept=".json,application/json" hidden>
+          </div>
+          <div id="loadMsg"></div>
+          <div id="plView"></div>
+          <div class="row"><label>My prize: <input id="prizeInput" placeholder="e.g. Trip to the zoo"></label></div>
+          <div class="row"><label>Theme: <select id="themeSelect"></select></label></div>
+          <div class="row"><label>Breaks on my path: <select id="breakSel">
+            <option value="0">0 (no breaks)</option>
+            <option value="1">1 break</option>
+            <option value="2">2 breaks</option>
+            <option value="3">3 breaks</option>
+            <option value="4">4 breaks</option>
+          </select></label></div>
+          <div class="row">
+            <button class="btn small alt" id="restartDay">🔄 Restart my day</button>
+            <button class="btn small" id="resetAll" style="background:#ff6b6b">🗑️ Reset everything</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="dayPop"></div>
+
+<div id="breakOverlay"><div class="box">
+  <div class="big">☕</div>
+  <h2 id="breakTitle">Break time!</h2>
+  <p id="breakText">Stretch your arms, rest your hands, and come back when you feel ready. The timer is paused.</p>
+  <button class="btn go" id="breakDoneBtn">▶ Back to practice</button>
+</div></div>
+
+<div id="overlay"><div class="box">
+  <div class="big" id="ovBig">🎉</div>
+  <h2 id="ovTitle">Great job!</h2>
+  <p id="ovText"></p>
+  <button class="btn" onclick="document.getElementById('overlay').style.display='none'">Yay!</button>
+</div></div>
+
+<script>
+const KEY = "practiceIslandV3";
+const PLAYERS = [
+  {id:"chloe", name:"Chloe", inst:"Violin", icon:"🎻", color:"#ff4f9a"},
+  {id:"cayden", name:"Cayden", inst:"Piano", icon:"🎹", color:"#2f7bff"}
+];
+const PIECES = ["🦄","🦖","🐰","🐱","🐶","🐼","🦊","🐸","🐧","🐯","🚀","🧚"];
+const THEMES = [
+  {name:"🎆 New Year Sparkle",bg1:"#e8eaff",bg2:"#fff6d6",accent:"#d4a017",accent2:"#3b4cca",colors:["#ffd700","#c9c9d6","#7aa2ff","#ff8ad8"],decor:["🎆","✨","🎉","🎊"],finish:"🕛",
+   cartoons:[["⛄","Happy New Year!"],["🐧","New year, new songs!"],["🥳","Party practice!"],["🐻‍❄️","Brrr, keep going!"]]},
+  {name:"💖 Valentine's Sweets",bg1:"#ffe0ea",bg2:"#fff0f5",accent:"#e8336d",accent2:"#a0204f",colors:["#ff7aa2","#ffb3c8","#ff4d6d","#ffffff"],decor:["💖","💌","🍫","🌹"],finish:"🏰",
+   cartoons:[["🧸","I love your music!"],["💘","You're doing great!"],["🐨","Sweet notes!"],["🦄","Magical playing!"]]},
+  {name:"🍀 St. Patrick's Rainbow",bg1:"#dff7df",bg2:"#fffbd6",accent:"#1f9d4c",accent2:"#e0a800",colors:["#ff595e","#ffca3a","#8ac926","#1982c4","#6a4c93"],decor:["☘️","🌈","🪙","🍀"],finish:"💰",
+   cartoons:[["🐸","Lucky you!"],["🧚","Follow the rainbow!"],["🦊","Find the gold!"],["🐞","Lucky ladybug!"]]},
+  {name:"🐣 Easter Egg Hunt",bg1:"#f3e8ff",bg2:"#e6fff4",accent:"#b05cff",accent2:"#26b37a",colors:["#ffd6e8","#d6f5ff","#fff3b0","#d9ffd6","#e9d6ff"],decor:["🥚","🌷","🌼","🧺"],finish:"🧺",
+   cartoons:[["🐰","Hop hop hooray!"],["🐣","Peep! Nice job!"],["🐥","Find the eggs!"],["🐑","Baa-utiful!"]]},
+  {name:"🌸 Spring Flowers",bg1:"#fff0f6",bg2:"#f0fff4",accent:"#f06595",accent2:"#40a050",colors:["#ffa8c5","#ffd43b","#b2f2bb","#d0bfff"],decor:["🌸","💐","🌼","🌷"],finish:"💐",
+   cartoons:[["🐝","Buzz buzz, great!"],["🦋","Flutter on!"],["🐞","Bloom and grow!"],["🐌","Slow and steady!"]]},
+  {name:"☀️ Summer Fun",bg1:"#fff4d6",bg2:"#d6f6ff",accent:"#ff8c00",accent2:"#00a8cc",colors:["#ff6b6b","#ffd93d","#6bcb77","#4d96ff"],decor:["🍉","☀️","🍦","🌻"],finish:"🎡",
+   cartoons:[["😎","Too cool!"],["🐬","Splash-tastic!"],["🦩","Summer songs!"],["🐶","Woof! Nice!"]]},
+  {name:"🎇 Fourth of July",bg1:"#e3ecff",bg2:"#ffe8e8",accent:"#d62828",accent2:"#1d3fa8",colors:["#d62828","#ffffff","#1d3fa8"],decor:["🎆","🇺🇸","⭐","🎇"],finish:"🗽",
+   cartoons:[["🦅","Fly high!"],["🐶","Happy 4th!"],["🤠","Yee-haw, good job!"],["🐿️","Sparkly music!"]]},
+  {name:"🏝️ Beach Days",bg1:"#d6f7ff",bg2:"#fff3d6",accent:"#0096c7",accent2:"#f4a261",colors:["#90e0ef","#ffe8a3","#48cae4","#ffd6a5"],decor:["🐚","🌊","🐠","⛱️"],finish:"🏝️",
+   cartoons:[["🐢","Keep swimming!"],["🦀","Snap snap, nice!"],["🐙","Eight arms clapping!"],["🐳","Whale done!"]]},
+  {name:"🍎 Back to School",bg1:"#fff1e0",bg2:"#e8f4ff",accent:"#e63946",accent2:"#e9a23b",colors:["#e63946","#f4a261","#2a9d8f","#e9c46a"],decor:["🍎","✏️","📚","🍂"],finish:"🏫",
+   cartoons:[["🦉","Hoot! Study time!"],["🐛","Bookworm power!"],["🐿️","Nutty good!"],["🤖","Beep boop, A+!"]]},
+  {name:"🎃 Halloween Candy",bg1:"#ffe8cc",bg2:"#ecdcff",accent:"#ff7518",accent2:"#6a2c91",colors:["#ff7518","#6a2c91","#7bd389","#ffd166"],decor:["🍬","🕸️","🍭","🌙"],finish:"🏚️",
+   cartoons:[["👻","Boo! Spooky good!"],["🎃","Trick or treat!"],["🦇","Fang-tastic!"],["🧙","Magic music!"]]},
+  {name:"🦃 Thanksgiving Harvest",bg1:"#fff0d9",bg2:"#ffe4cc",accent:"#c0601b",accent2:"#7a4419",colors:["#e76f51","#f4a261","#e9c46a","#a3b18a"],decor:["🍁","🌽","🥧","🍂"],finish:"🥧",
+   cartoons:[["🦃","Gobble gobble!"],["🦊","Thankful for you!"],["🐿️","Harvest of songs!"],["🦔","So proud of you!"]]},
+  {name:"🎄 Christmas Candy Cane",bg1:"#e6f7ec",bg2:"#ffe6e6",accent:"#d62828",accent2:"#1b8a4a",colors:["#d62828","#ffffff","#1b8a4a","#ffd700"],decor:["🎄","🍭","🎁","❄️"],finish:"🎅",
+   cartoons:[["🎅","Ho ho ho!"],["⛄","Snow good!"],["🦌","Jingle all the way!"],["🧝","Elf approved!"]]}
+];
+const CHEERS = ["You can do it!","Nice playing!","Keep going!","Wow, so good!","Practice makes progress!","Almost there!"];
+const PATH_D = "M70 465 C200 425 320 505 450 465 S650 435 720 450 C800 470 800 340 720 340 C600 340 520 310 400 340 S180 370 90 330 C10 300 30 210 110 210 C240 210 330 180 450 210 S640 240 720 200 C790 160 760 80 680 85 C560 90 420 60 300 90";
+const CARTOON_SPOTS = [[140,425],[480,418],[260,292],[160,160]];
+const DECOR_SPOTS = [[380,402,24],[700,398,24],[600,292,24],[110,282,22],[440,165,24],[620,165,22],[60,60,30],[770,515,24],[760,40,26],[770,275,26]];
+const STK = {great:"😄", normal:"😐", cry:"😢", progress:"⏳"};
+const STATUS_TEXT = {great:"😄 Great job!", normal:"😐 Not finished", cry:"😢 Skipped", progress:"⏳ In progress"};
+const NS = "http://www.w3.org/2000/svg";
+
+const $ = s => document.querySelector(s);
+const ymd = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const todayKey = () => ymd(new Date());
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const INFO = id => PLAYERS.find(p => p.id === id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function freshState(){
+  return {
+    week:"", made:"", start:todayKey(), theme:"auto",
+    p:{
+      chloe:{songs:[{name:"Scales warm-up",weight:1},{name:"Minuet No. 1",weight:3},{name:"Jingle Bells",weight:2},{name:"Gavotte",weight:5}],days:{},claimed:0,prize:"A special surprise!",piece:"🦄",time:{},breaks:3},
+      cayden:{songs:[{name:"C major scale",weight:1},{name:"Ode to Joy",weight:3},{name:"Up on the Housetop",weight:2},{name:"Lightly Row",weight:4}],days:{},claimed:0,prize:"A special surprise!",piece:"🦖",time:{},breaks:3}
+    }
+  };
+}
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
+if(!S || !S.p) S = freshState();
+
+PLAYERS.forEach(pl => {
+  const p = S.p[pl.id];
+  if(!p) return;
+  if(!p.time) p.time = {};
+  if(p.breaks == null) p.breaks = 3;
+});
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+let active = null, busy = false, pts = [];
+let onBreak = false;
+let view = new Date(); view.setDate(1);
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function newDay(pid){
+  const songs = S.p[pid].songs.filter(s => s.name && s.name.trim())
+    .map(s => ({name:s.name.trim(), weight:Math.max(1, Math.min(5, +s.weight || 1))}));
+  return {deck:shuffle(songs.slice()), drawn:[], current:null, pos:0, total:songs.reduce((t,s)=>t+s.weight,0), pending:null};
+}
+function day(pid){
+  const k = todayKey(), p = S.p[pid];
+  if(!p.days[k]){ p.days[k] = newDay(pid); save(); }
+  return p.days[k];
+}
+const started = d => !!(d && (d.drawn.length > 0 || d.current));
+function status(pid, k){
+  const d = S.p[pid].days[k], tk = todayKey();
+  if(d && d.total > 0 && d.pos >= d.total) return "great";
+  if(started(d)) return k === tk ? "progress" : "normal";
+  if(k < tk && k >= S.start) return "cry";
+  return "";
+}
+const smiles = pid => Object.keys(S.p[pid].days).filter(k => status(pid,k) === "great").length;
+const prizeCount = pid => Math.max(0, smiles(pid) - S.p[pid].claimed * 30);
+
+/* ---------- PRACTICE TIMER ---------- */
+let timer = { on:false, last:0, id:null };
+
+function timerStart(){
+  if(timer.on || !active) return;
+  timer.on = true;
+  timer.last = Date.now();
+  timer.id = setInterval(timerTick, 1000);
+  renderTimer();
+}
+function timerStop(){
+  if(!timer.on) return;
+  timerTick();
+  timer.on = false;
+  clearInterval(timer.id);
+  timer.id = null;
+  renderTimer();
+}
+function timerTick(){
+  if(!timer.on || !active) return;
+  const now = Date.now();
+  const add = now - timer.last;
+  timer.last = now;
+  const p = S.p[active];
+  const k = todayKey();
+  p.time[k] = (p.time[k] || 0) + add;
+  save();
+  renderTimer();
+}
+function fmtTime(ms){
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if(h > 0) return `${h}h ${m}m`;
+  if(m > 0) return `${m}m ${sec}s`;
+  return `${sec}s`;
+}
+function shortTime(ms){
+  if(!ms) return "";
+  const m = Math.floor(ms / 60000);
+  return m >= 1 ? m + "m" : Math.floor(ms / 1000) + "s";
+}
+function renderTimer(){
+  const el = $("#timerTxt");
+  if(!el) return;
+  if(!active){ el.textContent = "⏱ 0s"; return; }
+  const ms = S.p[active].time[todayKey()] || 0;
+  el.textContent = (timer.on ? "⏱ Today: " : "⏸ Today: ") + fmtTime(ms);
+}
+window.addEventListener("beforeunload", () => { if(timer.on) timerTick(); });
+
+/* ---------- BREAK SPOTS ---------- */
+function breakSpots(total, count){
+  const spots = [];
+  if(total < 4) return spots;
+  const max = Math.floor((total - 1) / 2);
+  const n = Math.min(+count || 0, max);
+  for(let i = 1; i <= n; i++){
+    let at = Math.round(total * i / (n + 1));
+    at = Math.max(1, Math.min(total - 1, at));
+    while(spots.includes(at) && at < total - 1) at++;
+    if(!spots.includes(at)) spots.push(at);
+  }
+  return spots.sort((a,b) => a - b);
+}
+function openBreak(idx, total){
+  onBreak = true;
+  timerStop();
+  busy = true;
+  $("#breakTitle").textContent = `Break ${idx} of ${total}`;
+  $("#breakOverlay").style.display = "flex";
+  $("#msg").textContent = "☕ Break time! The timer is paused.";
+  renderCards();
+}
+function backToPractice(){
+  $("#breakOverlay").style.display = "none";
+  onBreak = false;
+  timerStart();
+  const d = day(active);
+  const target = d.pending != null ? d.pending : d.pos;
+  movePieceTo(target, () => finishSong(target));
+}
+
+/* ---------- THEME & HEADER ---------- */
+function theme(){ return THEMES[S.theme === "auto" ? new Date().getMonth() : +S.theme]; }
+function applyTheme(){
+  const t = theme(), r = document.documentElement.style;
+  r.setProperty("--bg1",t.bg1); r.setProperty("--bg2",t.bg2);
+  r.setProperty("--accent",t.accent); r.setProperty("--accent2",t.accent2);
+  $("#themeName").textContent = "This month: " + t.name;
+}
+function renderWeek(){
+  if(!S.week){
+    $("#weekInfo").textContent = "📋 No weekly playlist loaded yet.";
+    return;
+  }
+  const age = (new Date(todayKey()) - new Date(S.week)) / 86400000;
+  $("#weekInfo").textContent = `📋 Playlist for the week of ${S.week}, made by ${S.made || "Chloe"}` +
+    (age >= 7 ? "  ⏰ Chloe, time to update the playlist!" : "");
+}
+
+/* ---------- SOUNDS ---------- */
+let AC = null;
+function beep(f, dur){
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(.15, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+function tune(notes, gap){ notes.forEach((f,i) => setTimeout(() => beep(f,.18), i*gap)); }
+function cheer(emo, say){
+  tune([523,659,784,1046], 110);
+  if("speechSynthesis" in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(say)); }
+  $("#msg").textContent = emo + " " + say;
+}
+
+/* ---------- PAGE 1: PROFILES ---------- */
+function renderHome(){
+  const tk = todayKey();
+  $("#profiles").innerHTML = PLAYERS.map(pl => {
+    const p = S.p[pl.id], d = p.days[tk], st = status(pl.id, tk);
+    const txt = st === "great" ? "😄 All done today!" :
+                st === "progress" ? `⏳ ${d.pos} of ${d.total} steps today` : "🎵 Not started yet today";
+    const ms = p.time[tk] || 0;
+    let strip = "";
+    for(let i=6;i>=0;i--){
+      const dt = new Date(); dt.setDate(dt.getDate() - i);
+      const s = status(pl.id, ymd(dt));
+      strip += `<div><span>${STK[s] || "⬜"}</span>${dt.toLocaleDateString("en-US",{weekday:"short"}).slice(0,2)}</div>`;
+    }
+    return `<div class="pcard" style="--pc:${pl.color}" data-id="${pl.id}">
+      <div class="avatar">${p.piece}<span class="inst">${pl.icon}</span></div>
+      <h2>${pl.name}</h2>
+      <div class="sub">${pl.inst}</div>
+      <div class="todayTxt">${txt}</div>
+      <div class="todayTime">${ms > 0 ? "⏱ Practiced today: " + fmtTime(ms) : "⏱ No practice time yet today"}</div>
+      <div class="strip">${strip}</div>
+      <div class="small">🎁 ${Math.min(30, prizeCount(pl.id))} / 30 smile days</div>
+      <button class="btn" style="background:${pl.color}">That's me! ▶</button>
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".pcard").forEach(c => c.onclick = () => openProfile(c.dataset.id));
+}
+function openProfile(id){
+  active = id; busy = false; onBreak = false;
+  view = new Date(); view.setDate(1);
+  $("#home").style.display = "none"; $("#game").style.display = "";
+  $("#loadMsg").textContent = "";
+  renderGame(); window.scrollTo(0,0);
+  timerStart();
+}
+function goHome(){
+  timerStop();
+  active = null;
+  $("#game").style.display = "none"; $("#home").style.display = "";
+  renderWeek(); renderHome(); window.scrollTo(0,0);
+}
+
+/* ---------- PAGE 2: BOARD ---------- */
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function emo(x, y, size, s, parent, cls){
+  const t = el("text", {x:x, y:y, "font-size":size, "text-anchor":"middle", "dominant-baseline":"central"}, parent);
+  if(cls) t.setAttribute("class", cls);
+  t.textContent = s;
+  return t;
+}
+function renderBoard(){
+  const b = $("#board"), t = theme(), d = day(active), p = S.p[active], pl = INFO(active);
+  $("#boardTitle").textContent = `${pl.icon} ${pl.name}'s Path Today`;
+  b.innerHTML = "";
+  const path = el("path", {d:PATH_D, fill:"none", stroke:"#fff", "stroke-width":34, "stroke-linecap":"round", opacity:.85}, b);
+  el("path", {d:PATH_D, fill:"none", stroke:t.accent, "stroke-width":4, "stroke-dasharray":"2 14", "stroke-linecap":"round", opacity:.6}, b);
+  DECOR_SPOTS.forEach(([x,y,s],i) => emo(x, y, s, t.decor[i % t.decor.length], b));
+
+  const L = path.getTotalLength(), n = Math.max(1, d.total);
+  pts = [];
+  for(let i=0;i<=n;i++){ const q = path.getPointAtLength(L*i/n); pts.push([q.x, q.y]); }
+
+  const spots = breakSpots(d.total, p.breaks);
+
+  pts.forEach(([x,y],i) => {
+    if(i === 0 || i === n) return;
+    if(spots.includes(i)){
+      el("circle", {cx:x, cy:y, r:17, fill:"#fff7e0", stroke:t.accent2, "stroke-width":3, "stroke-dasharray":"5 4"}, b);
+      emo(x, y, 20, "☕", b);
+    } else {
+      el("circle", {cx:x, cy:y, r:11, fill:t.colors[i % t.colors.length], stroke:"#fff", "stroke-width":3}, b);
+    }
+  });
+  emo(pts[0][0], pts[0][1]-4, 30, "🚩", b);
+  emo(pts[n][0], pts[n][1]-6, 40, t.finish, b);
+
+  CARTOON_SPOTS.forEach(([x,y],i) => {
+    const [face, say] = t.cartoons[i % t.cartoons.length];
+    const g = el("g", {class:"cartoon"}, b);
+    const inner = el("g", {class:"bob", style:`animation-delay:${i*.4}s`}, g);
+    const w = say.length*8 + 20;
+    el("rect", {x:x-w/2, y:y-62, width:w, height:26, rx:13, fill:"#fff", stroke:t.accent2, "stroke-width":"2"}, inner);
+    emo(x, y-49, 13, say, inner).setAttribute("fill", t.accent2);
+    emo(x, y-14, 36, face, inner);
+    g.onclick = () => cheer(face, say);
+  });
+
+  const [px, py] = pts[Math.min(d.pos, n)];
+  emo(px, py-16, 38, p.piece, b, "bob").id = "piece";
+}
+function animateSteps(from, to, done){
+  const piece = $("#piece");
+  let i = from;
+  const step = () => {
+    i++;
+    if(i > to){ done(); return; }
+    const [x,y] = pts[i];
+    piece.setAttribute("x", x);
+    piece.setAttribute("y", y-16);
+    beep(440 + i*25, .1);
+    setTimeout(step, 350);
+  };
+  step();
+}
+function movePieceTo(target, afterArrive){
+  const d = day(active);
+  const spots = breakSpots(d.total, S.p[active].breaks);
+  const stop = spots.find(b => b > d.pos && b <= target) || target;
+
+  animateSteps(d.pos, stop, () => {
+    d.pos = stop;
+    save();
+    if(stop < target){
+      d.pending = target;
+      save();
+      openBreak(spots.indexOf(stop) + 1, spots.length);
+    } else {
+      afterArrive();
+    }
+  });
+}
+
+/* ---------- SONG CARDS ---------- */
+function renderCards(){
+  const d = day(active), pl = INFO(active);
+  $("#drawTitle").textContent = `${pl.icon} ${pl.name}'s Song Cards`;
+  $("#deckCount").textContent = d.deck.length + " left";
+  $("#deck").classList.toggle("empty", d.deck.length === 0);
+  const cf = $("#cardFace");
+  if(d.current){
+    cf.innerHTML = `<div class="emo">${pl.icon}</div><div class="song">${esc(d.current.name)}</div>
+      <div class="steps">${"⭐".repeat(d.current.weight)} ${d.current.weight} step${d.current.weight > 1 ? "s" : ""}</div>`;
+  } else if(d.total > 0 && d.pos >= d.total){
+    cf.innerHTML = `<div class="emo">🏆</div><div class="song">All done today!</div>`;
+  } else if(d.total === 0){
+    cf.innerHTML = `<div class="emo">📋</div><div class="song">No songs yet. Load a playlist in Settings.</div>`;
+  } else {
+    cf.innerHTML = `<div class="emo">❓</div><div class="song">Tap the deck to draw!</div>`;
+  }
+  $("#drawBtn").style.display = d.current ? "none" : "";
+  $("#drawBtn").disabled = busy || d.deck.length === 0;
+  const mb = $("#moveBtn");
+  mb.style.display = d.current ? "" : "none";
+  mb.disabled = busy;
+  mb.textContent = d.current ? `✅ I practiced it! (move ${d.current.weight})` : "";
+  $("#drawnList").innerHTML = d.drawn.map(s => `<span class="chip">✅ ${esc(s.name)}</span>`).join("");
+}
+function draw(){
+  const d = day(active);
+  if(busy || d.current || !d.deck.length) return;
+  busy = true; renderCards();
+  const deck = $("#deck"); deck.classList.add("shuffle"); beep(300,.12);
+  setTimeout(() => {
+    deck.classList.remove("shuffle");
+    d.current = d.deck.shift(); save(); busy = false;
+    renderCards(); renderCal();
+    const cf = $("#cardFace"); cf.classList.remove("flip"); void cf.offsetWidth; cf.classList.add("flip");
+    $("#msg").textContent = `🎵 Play "${d.current.name}" now, then tap ✅`;
+  }, 650);
+}
+function practiced(){
+  const d = day(active);
+  if(busy || !d.current) return;
+  busy = true; renderCards();
+  const target = d.pending != null ? d.pending : Math.min(d.total, d.pos + d.current.weight);
+  d.pending = target;
+  save();
+  movePieceTo(target, () => finishSong(target));
+}
+function finishSong(target){
+  const d = day(active);
+  d.pos = target;
+  d.pending = null;
+  d.drawn.push(d.current);
+  d.current = null;
+  save();
+  busy = false;
+  if(d.pos >= d.total){
+    $("#msg").textContent = "😄 You finished every song today!";
+    timerStop();
+    finishDay();
+  } else {
+    $("#msg").textContent = pick(CHEERS);
+  }
+  renderCards(); renderCal(); renderPrize();
+}
+function finishDay(){
+  const pl = INFO(active), c = prizeCount(active);
+  confetti(); tune([523,659,784,1046,1318], 120);
+  showOverlay("😄", `Great job, ${pl.name}!`,
+    c >= 30 ? "You have 30 smile days! Open your prize! 🎁" : `You got a smile sticker! ${c} of 30 smile days.`);
+}
+
+/* ---------- CALENDAR ---------- */
+function niceDate(k){
+  const [y,m,d] = k.split("-").map(Number);
+  return new Date(y, m-1, d).toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
+}
+function renderCal(){
+  const pl = INFO(active), y = view.getFullYear(), m = view.getMonth(), tk = todayKey();
+  $("#calOwner").textContent = `${pl.icon} ${pl.name}'s Sticker Calendar`;
+  $("#calTitle").textContent = view.toLocaleDateString("en-US", {month:"long", year:"numeric"});
+  let h = ["Su","Mo","Tu","We","Th","Fr","Sa"].map(w => `<div class="wd">${w}</div>`).join("");
+  const first = new Date(y,m,1).getDay(), dim = new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++) h += "<div></div>";
+  for(let dd=1; dd<=dim; dd++){
+    const k = ymd(new Date(y,m,dd)), s = status(active, k);
+    const ms = S.p[active].time[k] || 0;
+    h += `<div class="day${k === tk ? " today" : ""}${s === "great" ? " great" : ""}" data-date="${k}">
+      <div>${dd}</div><div class="stk">${STK[s] || ""}</div>
+      <div class="tm">${shortTime(ms)}</div>${k === tk ? '<div class="lbl">TODAY</div>' : ""}</div>`;
+  }
+  $("#cal").innerHTML = h;
+}
+function showDayPop(cell){
+  const k = cell.dataset.date;
+  const ms = S.p[active].time[k] || 0;
+  const st = status(active, k);
+  const pop = $("#dayPop");
+  pop.innerHTML = `<strong>${niceDate(k)}</strong><br>` +
+    (ms > 0 ? "⏱ Practiced: " + fmtTime(ms) : "⏱ No practice time") +
+    (st ? "<br>" + STATUS_TEXT[st] : "");
+  pop.style.display = "block";
+  const r = cell.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.left + r.width/2 - pw/2;
+  left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+  let top = r.bottom + 8;
+  if(top + ph > window.innerHeight) top = r.top - ph - 8;
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+function hideDayPop(){ $("#dayPop").style.display = "none"; }
+$("#cal").addEventListener("click", e => {
+  const cell = e.target.closest(".day");
+  if(!cell || !cell.dataset.date) return;
+  showDayPop(cell);
+});
+document.addEventListener("click", e => { if(!e.target.closest("#cal")) hideDayPop(); });
+window.addEventListener("scroll", hideDayPop, {passive:true});
+window.addEventListener("resize", hideDayPop);
+
+/* ---------- PRIZE ---------- */
+function renderPrize(){
+  const p = S.p[active], c = Math.min(30, prizeCount(active));
+  $("#smileText").textContent = `😄 ${c} of 30 smile days`;
+  $("#progBar").style.width = (c/30*100) + "%";
+  $("#prizeText").innerHTML = `Prize: <b>${esc(p.prize)}</b>`;
+  $("#claimBtn").disabled = c < 30;
+  $("#prizeInput").value = p.prize;
+}
+function claim(){
+  if(prizeCount(active) < 30) return;
+  S.p[active].claimed++; save();
+  confetti(); tune([784,988,1175,1568], 140);
+  showOverlay("🎁", `${INFO(active).name} won the prize!`, S.p[active].prize);
+  renderPrize();
+}
+
+/* ---------- GAME PIECE ---------- */
+function renderPieces(){
+  const p = S.p[active];
+  $("#pieces").innerHTML = PIECES.map(x => `<button class="${x === p.piece ? "on" : ""}" data-x="${x}">${x}</button>`).join("");
+  $("#pieces").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if(busy) return;
+    p.piece = b.dataset.x; save(); beep(660,.1);
+    renderPieces(); renderBoard(); renderWho();
+  });
+}
+function renderWho(){
+  const pl = INFO(active);
+  $("#who").style.color = pl.color;
+  $("#who").textContent = `${S.p[active].piece} ${pl.icon} ${pl.name}'s Profile`;
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings(){
+  $("#themeSelect").innerHTML = `<option value="auto">📅 Change by month (auto)</option>` +
+    THEMES.map((t,i) => `<option value="${i}">${t.name}</option>`).join("");
+  $("#themeSelect").value = S.theme;
+  $("#breakSel").value = S.p[active].breaks;
+  $("#plView").innerHTML = PLAYERS.map(pl => `<div style="margin-top:8px"><b>${pl.icon} ${pl.name}</b>
+    <ul class="plList">${S.p[pl.id].songs.map(s => `<li>${esc(s.name)} <span class="stars">${"★".repeat(s.weight)}</span></li>`).join("")}</ul></div>`).join("");
+}
+
+/* ---------- WEEKLY PLAYLIST ---------- */
+/* Both automatic loading and the manual file button use this format.
+   A changed published playlist does not erase an already-started day. */
+function normalizePlaylist(j){
+  if(!j || typeof j !== "object" || !j.players){
+    throw new Error("Missing players.");
+  }
+
+  const result = {
+    week: typeof j.week_of === "string" ? j.week_of.trim() : "",
+    made: typeof j.made_by === "string" && j.made_by.trim() ? j.made_by.trim() : "Chloe",
+    players: {}
+  };
+
+  for(const pl of PLAYERS){
+    const src = j.players[pl.name] || j.players[pl.id];
+    if(!src || !Array.isArray(src.songs) || !src.songs.length){
+      throw new Error(`Add at least one song for ${pl.name}.`);
+    }
+
+    result.players[pl.id] = src.songs.map(s => {
+      if(!s || typeof s.name !== "string" || !s.name.trim()){
+        throw new Error(`A song for ${pl.name} needs a name.`);
+      }
+      const value = Number(s.importance ?? s.weight ?? 1);
+      if(!Number.isInteger(value) || value < 1 || value > 5){
+        throw new Error(`Song importance for ${pl.name} must be a whole number from 1 to 5.`);
+      }
+      return {name:s.name.trim(), weight:value};
+    });
+  }
+  return result;
+}
+
+function applyPlaylist(data){
+  const startedToday = [];
+  for(const pl of PLAYERS){
+    S.p[pl.id].songs = data.players[pl.id];
+    const k = todayKey(), d = S.p[pl.id].days[k];
+    if(started(d)){
+      startedToday.push(pl.name);
+    } else {
+      S.p[pl.id].days[k] = newDay(pl.id);
+    }
+  }
+  S.week = data.week;
+  S.made = data.made;
+  return startedToday;
+}
+
+function startedNotice(names){
+  return names.length
+    ? ` ${names.join(" and ")} already started today. Their current day stays as it is; use "Restart my day" to use the new songs today, or wait until tomorrow.`
+    : "";
+}
+
+async function loadPublishedPlaylist(){
+  try{
+    const response = await fetch("playlist.json?t=" + Date.now(), {cache:"no-store"});
+    if(!response.ok) throw new Error("Could not open playlist.json.");
+    const data = normalizePlaylist(await response.json());
+    const signature = JSON.stringify(data);
+
+    if(S.publishedPlaylistSignature !== signature){
+      const startedToday = applyPlaylist(data);
+      S.publishedPlaylistSignature = signature;
+      save();
+      $("#playlistNotice").textContent = "✅ Weekly playlist loaded." + startedNotice(startedToday);
+    } else {
+      $("#playlistNotice").textContent = "✅ Weekly playlist checked.";
+    }
+  }catch(e){
+    $("#playlistNotice").textContent =
+      "⚠️ Could not load the published playlist. The game is using songs already saved in this browser or the built-in sample songs. Check playlist.json and open the game through GitHub Pages.";
+  }
+}
+
+function loadFile(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const data = normalizePlaylist(JSON.parse(r.result));
+      const startedToday = applyPlaylist(data);
+      save();
+      $("#loadMsg").textContent = "✅ Playlist loaded for both players." + startedNotice(startedToday);
+      $("#playlistNotice").textContent = "📂 A playlist was loaded manually on this browser.";
+      renderWeek(); renderGame(true);
+    }catch(e){
+      $("#loadMsg").textContent = "⚠️ Could not load that playlist: " + (e.message || "Please check the file.");
+    }
+  };
+  r.onerror = () => {
+    $("#loadMsg").textContent = "⚠️ Could not read that file. Please try again.";
+  };
+  r.readAsText(file);
+}
+
+/* ---------- FUN EXTRAS ---------- */
+function showOverlay(big, title, text){
+  $("#ovBig").textContent = big; $("#ovTitle").textContent = title; $("#ovText").textContent = text;
+  $("#overlay").style.display = "flex";
+}
+function confetti(){
+  const t = theme();
+  for(let i=0;i<40;i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = t.decor[i % t.decor.length];
+    c.style.left = Math.random()*100 + "vw";
+    c.style.animationDuration = (2 + Math.random()*2) + "s";
+    c.style.animationDelay = (Math.random()*.8) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+/* ---------- DRAW EVERYTHING ---------- */
+function renderGame(keepMsg){
+  applyTheme(); renderWeek(); renderWho(); renderBoard(); renderCards();
+  renderCal(); renderPrize(); renderPieces(); renderSettings(); renderTimer();
+  if(!keepMsg) $("#msg").textContent = `Hi ${INFO(active).name}! Tap the deck to draw your first song.`;
+}
+
+$("#homeBtn").onclick = () => { if(!busy) goHome(); };
+$("#deck").onclick = draw;
+$("#drawBtn").onclick = draw;
+$("#moveBtn").onclick = practiced;
+$("#breakDoneBtn").onclick = backToPractice;
+$("#prevM").onclick = () => { view.setMonth(view.getMonth() - 1); renderCal(); };
+$("#nextM").onclick = () => { view.setMonth(view.getMonth() + 1); renderCal(); };
+$("#claimBtn").onclick = claim;
+$("#loadBtn").onclick = () => $("#fileIn").click();
+$("#fileIn").onchange = e => { if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ""; };
+$("#prizeInput").onchange = e => { S.p[active].prize = e.target.value.trim() || "A special surprise!"; save(); renderPrize(); };
+$("#themeSelect").onchange = e => { S.theme = e.target.value; save(); applyTheme(); renderBoard(); };
+$("#breakSel").onchange = e => {
+  S.p[active].breaks = +e.target.value; save();
+  renderBoard();
+};
+$("#restartDay").onclick = () => {
+  if(busy) return;
+  if(confirm(`Restart today for ${INFO(active).name}? Today's moves will start over.`)){
+    S.p[active].days[todayKey()] = newDay(active); save(); renderGame();
+  }
+};
+$("#resetAll").onclick = async () => {
+  if(confirm("Erase ALL progress, stickers and prizes for BOTH players?")){
+    S = freshState(); save();
+    await loadPublishedPlaylist();
+    applyTheme(); goHome();
+  }
+};
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){
+    if(timer.on) timerStop();
+    return;
+  }
+  const d = active ? day(active) : null;
+  const done = d && d.total > 0 && d.pos >= d.total;
+  if(active && !onBreak && !done) timerStart();
+  if(busy) return;
+  if(active) renderGame(true); else { renderWeek(); renderHome(); }
+});
+
+/* Wait for the playlist before showing the player cards. */
+async function startApp(){
+  applyTheme();
+  await loadPublishedPlaylist();
+  renderWeek();
+  renderHome();
+}
+startApp();
+</script>
+</body>
+</html>

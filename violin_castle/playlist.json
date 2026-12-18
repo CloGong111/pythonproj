@@ -1,0 +1,46 @@
+{
+  "week_of": "2026-12-14",
+  "made_by": "Chloe",
+  "players": {
+    "Chloe": {
+      "songs": [
+        {
+          "name": "Scales warm-up",
+          "importance": 1
+        },
+        {
+          "name": "Minuet No. 1",
+          "importance": 3
+        },
+        {
+          "name": "Jingle Bells",
+          "importance": 2
+        },
+        {
+          "name": "Gavotte",
+          "importance": 5
+        }
+      ]
+    },
+    "Cayden": {
+      "songs": [
+        {
+          "name": "C major scale",
+          "importance": 1
+        },
+        {
+          "name": "Ode to Joy",
+          "importance": 3
+        },
+        {
+          "name": "Up on the Housetop",
+          "importance": 2
+        },
+        {
+          "name": "Lightly Row",
+          "importance": 4
+        }
+      ]
+    }
+  }
+}
