@@ -1,0 +1,68 @@
+{
+  "week_of": "2026-12-14",
+  "made_by": "Chloe",
+  "players": {
+    "Chloe": {
+      "songs": [
+        {
+          "name": "Scales warm-up",
+          "importance": 1
+        },
+        {
+          "name": "Minuet No. 1",
+          "importance": 3
+        },
+        {
+          "name": "Jingle Bells",
+          "importance": 2
+        },
+        {
+          "name": "Gavotte",
+          "importance": 5
+        }
+      ]
+    },
+    "Cayden": {
+      "songs": [
+        {
+          "name": "The Inchworm P.16",
+          "importance": 1
+        },
+        {
+          "name": "Cowboy Joe P.17",
+          "importance": 1
+        },
+        {
+          "name": "Lullaby And Goodnight P.18",
+          "importance": 1
+        },
+        {
+          "name": "Twinkle Twinkle Little Star P.20",
+          "importance": 2
+	   },
+	   { 
+ 	     "name": "Jingle Bells",
+          "importance": 2
+	   },
+        { 	     
+	     "name": "Do You Want To Build A Snowman?",
+          "importance": 2
+	   },
+	   { 
+		"name": "Frogs On Logs P.45",
+          "importance": 1
+	   },
+	   { 
+		"name": "Let's Play Ball P.46",
+          "importance": 1
+	   },
+	   { 
+		"name": "Petite Minuet P.47",
+          "importance": 2
+	   }
+      
+        }
+      ]
+    }
+  }
+}
