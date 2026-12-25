@@ -1,7 +1,7 @@
 // Practice Island cloud sync with family login
 (function () {
-  const DB_BASE = "https://YOUR-DATABASE-ADDRESS.firebaseio.com"; // no slash at the end
-  const API_KEY = "YOUR_WEB_API_KEY";                             // starts with AIza
+  const DB_BASE = "https://practice-island-chlo-default-rtdb.firebaseio.com"; // no slash at the end
+  const API_KEY = "AIzaSyAbqQZk481-qh3SsmUEugSB5KYy5Mp5JOg";                             // starts with AIza
   const DB_URL = DB_BASE + "/practiceIsland.json";
   const META = "__pi_sync_meta";
   const AUTH = "__pi_auth";
