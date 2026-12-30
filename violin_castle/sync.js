@@ -41,9 +41,14 @@
     const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, returnSecureToken: true })
+      body: JSON.stringify({ email: email.trim(), password, returnSecureToken: true })
     });
-    if (!r.ok) { alert("Sign-in failed. Reload the page to try again."); throw new Error("Sign-in failed"); }
+    if (!r.ok) {
+  const err = await r.json().catch(() => ({}));
+  const msg = (err.error && err.error.message) || ("HTTP " + r.status);
+  alert("Sign-in failed: " + msg + "\nReload the page to try again.");
+  throw new Error("Sign-in failed: " + msg);
+}
     const j = await r.json();
     saveAuth({ idToken: j.idToken, refreshToken: j.refreshToken,
                expires: Date.now() + Number(j.expiresIn) * 1000 });
